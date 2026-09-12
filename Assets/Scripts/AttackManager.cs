@@ -7,7 +7,7 @@ public class AttackManager : MonoBehaviour
     public GameObject missile;             //missile object refrence
     public float attackCooldown;
     public Transform attackPos;            //muzzle position
-    bool canShoot = true;
+    bool canShoot = true;                   //Attack flag to avoid spamming
 
     public float recoilForce;               //recoil force
 
@@ -15,15 +15,17 @@ public class AttackManager : MonoBehaviour
 
     void Awake()
     {
-        playerRb = GetComponent<Rigidbody>();
+        playerRb = GetComponent<Rigidbody>();             //Rigidbody cached 
     }
 
-    public void OnAttack(InputAction.CallbackContext context)
+    //--------------------Attack Input------------------
+    public void OnAttack(InputAction.CallbackContext context)          
     {
         if (context.performed && canShoot)
             StartCoroutine(Attack());
     }
 
+    //=========Attack Logic======================
     IEnumerator Attack()
     {
         canShoot = false;

@@ -24,7 +24,7 @@ public class EnemyManager : MonoBehaviour
 
     public bool hasDied;
 
-    enum state { patrol, shoot, death };
+    enum state { patrol, shoot, death };                // State Machine to separate all 3 logics
     state currentState = state.patrol;
 
     private void Awake()
@@ -53,6 +53,8 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
+
+    //======================Patrol Logic====================================
     void Patrol()
     {
         anim.SetBool("shooting", false);
@@ -70,26 +72,24 @@ public class EnemyManager : MonoBehaviour
             currentState = state.shoot;
         }
     }
-    private void Death()
+
+    //---------------Way Point Manager-------------------------
+
+    private void GoToNextPoint()
     {
-        if (!hasDied)
-        {
-            agent.isStopped = true;
-            agent.velocity = Vector3.zero;
-            //anim.SetBool("shooting", false);
-            anim.SetTrigger("death");
-            GetComponent<Collider>().enabled = false;
-            hasDied = true;
-        }
+        if (wayPoints.Length == 0)
+            return;
+
+        agent.SetDestination(wayPoints[currentIndex].position);
+
+        currentIndex++;
+
+        if (currentIndex >= wayPoints.Length)
+            currentIndex = 0;
     }
-    public void hit()
-    {
-        currentState = state.death;             //called through the missile
-    }
-    public void dead()
-    {
-        Destroy(transform.root.gameObject);
-    }
+
+    //-------------------Shooting Logic-----------------------
+
     private void Shoot()
     {
         anim.SetBool("shooting", true);
@@ -109,25 +109,15 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
-    public void shooting()
+    public void shooting()                      //called through an animation event to shoot the bullet
     {
         Rigidbody rb = Instantiate(bulletPrefab, shootPos.position, transform.rotation).GetComponent<Rigidbody>();
         rb.AddForce((player.position - shootPos.position).normalized * bulletSpeed, ForceMode.Impulse);
         Destroy(rb.gameObject, 1f);
     }
 
-    private void GoToNextPoint()
-    {
-        if (wayPoints.Length == 0)
-            return;
+    //====================Player Detection========================
 
-        agent.SetDestination(wayPoints[currentIndex].position);
-
-        currentIndex++;
-
-        if (currentIndex >= wayPoints.Length)
-            currentIndex = 0;
-    }
     private bool PlayerInRadius()
     {
         Vector3 direction = player.position - shootPos.position;
@@ -135,7 +125,7 @@ public class EnemyManager : MonoBehaviour
         if (direction.magnitude > detectionRadius)
             return false;
 
-        if (Physics.Raycast(shootPos.position, direction.normalized, out RaycastHit hit, direction.magnitude))
+        if (Physics.Raycast(shootPos.position, direction.normalized, out RaycastHit hit, direction.magnitude))              //raycast towards the player from the muzzle
         {
             Debug.DrawLine(shootPos.position, hit.point, Color.green);
             if (hit.transform.CompareTag("Player"))
@@ -148,6 +138,28 @@ public class EnemyManager : MonoBehaviour
     private void OnDrawGizmos()
     {
         Gizmos.DrawWireSphere(transform.position, detectionRadius);
+    }
+
+    //======================Death Logic====================================
+
+    private void Death()
+    {
+        if (!hasDied)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            anim.SetTrigger("death");
+            GetComponent<Collider>().enabled = false;
+            hasDied = true;
+        }
+    }
+    public void hit()
+    {
+        currentState = state.death;             //called through the missile
+    }
+    public void dead()
+    {
+        Destroy(transform.root.gameObject);           //called throught an Animation Event
     }
 }
 
