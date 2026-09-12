@@ -40,6 +40,12 @@ A Unity prototype built for the iPage UM Services Unity Skill Assessment Task. T
 - Static dummy objects tagged `"Target"`, destroyable by missile impact
 - Contains Rigidbody Components hence are affected by real world physics and gets blown by the explosion force (Rigidbody.AddExplosionForce) caused by the missile
 
+## Screenshots
+
+<img width="1920" height="1080" alt="Screenshot (533)" src="https://github.com/user-attachments/assets/f1207de0-6f00-49c0-8dbf-b3dda26a7198" />
+<img width="1920" height="1080" alt="Screenshot (536)" src="https://github.com/user-attachments/assets/7e9d224f-33a7-44ee-8136-9289776d192d" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/480995ac-5546-48c3-8e83-9a04d9e14e06" />
+
 ## Known Bugs / Limitations
 
 - Enemy bullets do not currently damage the player — they are visually simulated (rigidbody physics, impulse force) for feedback, but combat damage to the player is not implemented in this prototype.
